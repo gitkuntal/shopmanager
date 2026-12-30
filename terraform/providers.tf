@@ -18,6 +18,7 @@ terraform {
   storage_account_name = "jewelledgerstate123"
   container_name       = "tfstate"
   key                  = "jewelledger-prod.tfstate"
+  use_oidc             = true
   use_azuread_auth     = true
 }
 
