@@ -50,6 +50,14 @@ jobs:
           TF_VAR_client_ip: ${{ secrets.MYSQL_CLIENT_IP }}
           TF_VAR_mysql_app_password: ${{ secrets.MYSQL_APP_PASSWORD }}
           TF_VAR_superadmin_password: ${{ secrets.SUPERADMIN_PASSWORD }}
+          TF_VAR_location: "Central India"
+          TF_VAR_resource_group_name: "rg-jewelledger-prod"
+          TF_VAR_app_name: "app-jewelledger-unique"
+          TF_VAR_storage_account_name: "jewelledgerunique123"
+          TF_VAR_mysql_server_name: "mysql-jewelledger-unique"
+          TF_VAR_mysql_admin_username: "jeweladmin"
+          TF_VAR_mysql_app_username: "jewelapp"
+          TF_VAR_superadmin_username: "superadmin"
 
       - name: Terraform Apply
         run: terraform apply -input=false -auto-approve tfplan
@@ -59,6 +67,14 @@ jobs:
           TF_VAR_client_ip: ${{ secrets.MYSQL_CLIENT_IP }}
           TF_VAR_mysql_app_password: ${{ secrets.MYSQL_APP_PASSWORD }}
           TF_VAR_superadmin_password: ${{ secrets.SUPERADMIN_PASSWORD }}
+          TF_VAR_location: "Central India"
+          TF_VAR_resource_group_name: "rg-jewelledger-prod"
+          TF_VAR_app_name: "app-jewelledger-unique"
+          TF_VAR_storage_account_name: "jewelledgerunique123"
+          TF_VAR_mysql_server_name: "mysql-jewelledger-unique"
+          TF_VAR_mysql_admin_username: "jeweladmin"
+          TF_VAR_mysql_app_username: "jewelapp"
+          TF_VAR_superadmin_username: "superadmin"
 
       - name: Azure Logout
         if: always()
