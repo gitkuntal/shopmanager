@@ -110,3 +110,9 @@ production considerations.
 For Azure cloud deployment, see the [Azure deployment plan](./azure-deployment.md).
 The Azure GitHub Actions workflow runs tests and a production build on pull
 requests and deploys commits merged to `main` using Azure OIDC.
+
+####
+Client ID	d8635f33-5de3-4c18-b648-f20a638f31b3
+Service Principal Object ID	99948e5e-e016-440b-b131-f033555eba0a
+Subscription ID	4fc067c7-62f5-4088-b313-7814599b75a4
+AZURE_TENANT_ID = 8016bfeb-0c10-489c-9011-f0003a01c648

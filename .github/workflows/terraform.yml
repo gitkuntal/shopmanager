@@ -1,3 +1,4 @@
+
 name: Terraform - Azure Infrastructure
 
 on:
@@ -9,6 +10,7 @@ permissions:
 
 jobs:
   terraform:
+    name: Provision Azure Infrastructure
     runs-on: ubuntu-latest
 
     defaults:
@@ -16,7 +18,7 @@ jobs:
         working-directory: terraform
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Terraform
@@ -24,7 +26,7 @@ jobs:
         with:
           terraform_version: 1.10.5
 
-      - name: Azure Login
+      - name: Azure Login using OIDC
         uses: azure/login@v2
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
@@ -32,25 +34,32 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Terraform Init
-        run: terraform init
+        run: terraform init -input=false
 
-      - name: Terraform Format
+      - name: Terraform Format Check
         run: terraform fmt -check -recursive
 
       - name: Terraform Validate
         run: terraform validate
 
       - name: Terraform Plan
-        run: terraform plan -input=false
+        run: terraform plan -input=false -out=tfplan
         env:
           TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
           TF_VAR_mysql_admin_password: ${{ secrets.MYSQL_ADMIN_PASSWORD }}
           TF_VAR_client_ip: ${{ secrets.MYSQL_CLIENT_IP }}
+          TF_VAR_mysql_app_password: ${{ secrets.MYSQL_APP_PASSWORD }}
+          TF_VAR_superadmin_password: ${{ secrets.SUPERADMIN_PASSWORD }}
 
       - name: Terraform Apply
-        if: github.ref == 'refs/heads/main'
-        run: terraform apply -auto-approve -input=false
+        run: terraform apply -input=false -auto-approve tfplan
         env:
           TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
           TF_VAR_mysql_admin_password: ${{ secrets.MYSQL_ADMIN_PASSWORD }}
           TF_VAR_client_ip: ${{ secrets.MYSQL_CLIENT_IP }}
+          TF_VAR_mysql_app_password: ${{ secrets.MYSQL_APP_PASSWORD }}
+          TF_VAR_superadmin_password: ${{ secrets.SUPERADMIN_PASSWORD }}
+
+      - name: Azure Logout
+        if: always()
+        run: az logout
