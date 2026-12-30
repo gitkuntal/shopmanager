@@ -8,6 +8,10 @@ permissions:
   id-token: write
   contents: read
 
+concurrency:
+  group: jewelledger-terraform-production
+  cancel-in-progress: false
+
 jobs:
   terraform:
     name: Provision Azure Infrastructure
@@ -17,14 +21,34 @@ jobs:
       run:
         working-directory: terraform
 
-    # Azure OIDC authentication available to ALL steps
     env:
+      # Azure OIDC authentication
       ARM_USE_OIDC: true
       ARM_USE_AZUREAD: true
       ARM_USE_CLI: false
       ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
       ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
       ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # Terraform variables
+      TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_mysql_admin_password: ${{ secrets.MYSQL_ADMIN_PASSWORD }}
+      TF_VAR_client_ip: ${{ secrets.MYSQL_CLIENT_IP }}
+      TF_VAR_mysql_app_password: ${{ secrets.MYSQL_APP_PASSWORD }}
+      TF_VAR_superadmin_password: ${{ secrets.SUPERADMIN_PASSWORD }}
+
+      TF_VAR_location: "Central India"
+      TF_VAR_resource_group_name: "rg-jewelledger-prod"
+      TF_VAR_app_name: "app-jewelledger-unique"
+      TF_VAR_storage_account_name: "jewelledgerunique123"
+      TF_VAR_mysql_server_name: "mysql-jewelledger-unique"
+
+      TF_VAR_mysql_admin_username: "jeweladmin"
+      TF_VAR_mysql_app_username: "jewelapp"
+      TF_VAR_superadmin_username: "superadmin"
+
+      # App Service outbound IPs
+      TF_VAR_app_outbound_ips: '["135.235.177.86","98.70.212.106","98.70.241.68","98.70.238.16","4.247.234.252","4.186.199.117","20.235.234.5","135.13.176.249","4.224.115.217","20.235.235.137","40.80.75.251","4.186.199.88","20.192.170.142"]'
 
     steps:
       - name: Checkout repository
@@ -53,37 +77,9 @@ jobs:
 
       - name: Terraform Plan
         run: terraform plan -input=false -out=tfplan
-        env:
-          TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-          TF_VAR_mysql_admin_password: ${{ secrets.MYSQL_ADMIN_PASSWORD }}
-          TF_VAR_client_ip: ${{ secrets.MYSQL_CLIENT_IP }}
-          TF_VAR_mysql_app_password: ${{ secrets.MYSQL_APP_PASSWORD }}
-          TF_VAR_superadmin_password: ${{ secrets.SUPERADMIN_PASSWORD }}
-          TF_VAR_location: "Central India"
-          TF_VAR_resource_group_name: "rg-jewelledger-prod"
-          TF_VAR_app_name: "app-jewelledger-unique"
-          TF_VAR_storage_account_name: "jewelledgerunique123"
-          TF_VAR_mysql_server_name: "mysql-jewelledger-unique"
-          TF_VAR_mysql_admin_username: "jeweladmin"
-          TF_VAR_mysql_app_username: "jewelapp"
-          TF_VAR_superadmin_username: "superadmin"
 
       - name: Terraform Apply
         run: terraform apply -input=false -auto-approve tfplan
-        env:
-          TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-          TF_VAR_mysql_admin_password: ${{ secrets.MYSQL_ADMIN_PASSWORD }}
-          TF_VAR_client_ip: ${{ secrets.MYSQL_CLIENT_IP }}
-          TF_VAR_mysql_app_password: ${{ secrets.MYSQL_APP_PASSWORD }}
-          TF_VAR_superadmin_password: ${{ secrets.SUPERADMIN_PASSWORD }}
-          TF_VAR_location: "Central India"
-          TF_VAR_resource_group_name: "rg-jewelledger-prod"
-          TF_VAR_app_name: "app-jewelledger-unique"
-          TF_VAR_storage_account_name: "jewelledgerunique123"
-          TF_VAR_mysql_server_name: "mysql-jewelledger-unique"
-          TF_VAR_mysql_admin_username: "jeweladmin"
-          TF_VAR_mysql_app_username: "jewelapp"
-          TF_VAR_superadmin_username: "superadmin"
 
       - name: Azure Logout
         if: always()
