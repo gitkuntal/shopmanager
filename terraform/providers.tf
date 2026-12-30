@@ -14,8 +14,8 @@ terraform {
   }
 
   backend "azurerm" {
-  resource_group_name  = "rg-jewelledger-tfstate"
-  storage_account_name = "jewelledgerstate123"
+  resource_group_name  = "rg-jewelledger-prod"
+  storage_account_name = "jewelledgerunique123"
   container_name       = "tfstate"
   key                  = "jewelledger-prod.tfstate"
   use_oidc             = true
