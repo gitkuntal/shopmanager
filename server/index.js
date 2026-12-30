@@ -18,7 +18,7 @@ import {
 } from "./domain.js";
 
 const app = express();
-const port = Number(process.env.API_PORT || 3001);
+const port = Number(process.env.PORT || process.env.API_PORT || 3001);
 const sessionLifetimeMs = 8 * 60 * 60 * 1000;
 const allowedCustomerFields = ["Address", "Phone", "Email", "PAN", "GSTIN", "Date of birth"];
 const allowedStaffFields = ["Address", "Phone", "Email", "Role", "Joining date", "Salary"];
@@ -1226,6 +1226,10 @@ app.patch("/api/invoices/:invoiceId/follow-ups/:followUpId", requireUser, async 
 
 app.use("/api", (_req, _res, next) => next(new HttpError(404, "API route not found.")));
 
+app.get("/healthz", (_req, res) => {
+  res.status(200).json({ status: "ok" });
+});
+
 app.use(express.static(path.join(rootDirectory, "dist")));
 app.get("*", (_req, res, next) => {
   res.sendFile(path.join(rootDirectory, "dist", "index.html"), (error) => {
@@ -1259,8 +1263,8 @@ async function bootstrapSuperadmin() {
 
 await initializeDatabase();
 await bootstrapSuperadmin();
-app.listen(port, "127.0.0.1", () => {
-  console.log(`JewelLedger API listening on http://127.0.0.1:${port}`);
+app.listen(port, "0.0.0.0", () => {
+  console.log(`JewelLedger API listening on port ${port}`);
 });
 
 process.on("SIGINT", async () => {

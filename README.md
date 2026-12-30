@@ -106,3 +106,7 @@ provider terms, request quotas and suitability before relying on live rates.
 Confirm GST rates and invoice compliance for each shop's jurisdiction before
 production use. See [`claude.md`](./claude.md) for the data model and
 production considerations.
+
+For Azure cloud deployment, see the [Azure deployment plan](./azure-deployment.md).
+The Azure GitHub Actions workflow runs tests and a production build on pull
+requests and deploys commits merged to `main` using Azure OIDC.
